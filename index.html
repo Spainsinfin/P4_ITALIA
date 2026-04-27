@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Transporte Italia 2024 — Aéreo & Cruceros</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#07111f;--navy2:#0b1928;
+  --teal:#00c2d4;--blue:#2d7dd2;--gold:#f5a623;
+  --red:#e63946;--green:#2dc653;--grey:#7a8ba8;
+  --white:#eaf0ff;--card:rgba(255,255,255,.04);--border:rgba(255,255,255,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);}
+
+/* HEADER */
+header{background:linear-gradient(150deg,#060e1c,#0a1728 55%,#080f1c);border-bottom:1px solid var(--border);padding:36px 52px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start;position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;top:-180px;right:-100px;width:550px;height:550px;border-radius:50%;background:radial-gradient(circle,rgba(0,194,212,.07),transparent 65%);pointer-events:none;}
+.flag{display:flex;gap:4px;margin-bottom:18px;}
+.flag span{width:30px;height:5px;border-radius:3px;}
+.fg{background:#009246;}.fw{background:#fff;}.fr{background:#CE2B37;}
+.ey{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:var(--teal);margin-bottom:12px;}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.8rem,5vw,4.8rem);letter-spacing:3px;line-height:.93;margin-bottom:16px;}
+h1 em{font-style:normal;color:var(--teal);}
+.hsub{font-size:.86rem;color:var(--grey);line-height:1.75;max-width:620px;margin-bottom:20px;}
+.hbadges{display:flex;flex-wrap:wrap;gap:8px;}
+.hb{font-family:'DM Mono',monospace;font-size:.67rem;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px solid;white-space:nowrap;}
+.hb.t{color:var(--teal);border-color:rgba(0,194,212,.3);background:rgba(0,194,212,.07);}
+.hb.g{color:var(--gold);border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.07);}
+.hb.r{color:var(--red);border-color:rgba(230,57,70,.3);background:rgba(230,57,70,.07);}
+
+.hkpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:305px;}
+.hk{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:14px 18px;position:relative;overflow:hidden;}
+.hk::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--teal);}
+.hk.g::before{background:var(--gold);}
+.hk.r::before{background:var(--red);}
+.hk.gr::before{background:var(--green);}
+.hk-n{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:var(--teal);letter-spacing:1px;line-height:1;margin-bottom:3px;}
+.hk.g .hk-n{color:var(--gold);}
+.hk.r .hk-n{color:var(--red);}
+.hk.gr .hk-n{color:var(--green);}
+.hk-l{font-size:.65rem;color:var(--grey);text-transform:uppercase;letter-spacing:.7px;line-height:1.35;}
+.hk-s{font-family:'DM Mono',monospace;font-size:.57rem;color:rgba(122,139,168,.45);margin-top:4px;}
+
+/* NAV */
+nav{background:var(--navy2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000;}
+nav ul{display:flex;list-style:none;max-width:1600px;margin:0 auto;padding:0 52px;overflow-x:auto;}
+nav a{display:block;padding:12px 16px;color:var(--grey);text-decoration:none;font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;font-weight:500;}
+nav a:hover{color:var(--teal);border-bottom-color:var(--teal);}
+
+/* MAIN */
+main{max-width:1600px;margin:0 auto;padding:52px;}
+section{margin-bottom:84px;scroll-margin-top:55px;}
+.sec-hd{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.sec-tag{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--teal);background:rgba(0,194,212,.08);border:1px solid rgba(0,194,212,.2);padding:4px 10px;border-radius:4px;letter-spacing:2px;text-transform:uppercase;}
+h2{font-family:'Bebas Neue',sans-serif;font-size:1.85rem;letter-spacing:2px;}
+
+/* KPIs */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:36px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;position:relative;overflow:hidden;transition:transform .2s;}
+.kpi:hover{transform:translateY(-3px);}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi.t::before{background:var(--teal);}
+.kpi.b::before{background:var(--blue);}
+.kpi.g::before{background:var(--gold);}
+.kpi.r::before{background:var(--red);}
+.kpi.gr::before{background:var(--green);}
+.kpi-ico{font-size:1.2rem;margin-bottom:8px;}
+.kpi-v{font-family:'Bebas Neue',sans-serif;font-size:2.3rem;letter-spacing:1px;line-height:1;margin-bottom:4px;}
+.kpi.t .kpi-v{color:var(--teal);}
+.kpi.b .kpi-v{color:var(--blue);}
+.kpi.g .kpi-v{color:var(--gold);}
+.kpi.r .kpi-v{color:var(--red);}
+.kpi.gr .kpi-v{color:var(--green);}
+.kpi-l{font-size:.68rem;color:var(--grey);text-transform:uppercase;letter-spacing:.4px;line-height:1.4;}
+.kpi-s{font-size:.73rem;color:rgba(122,139,168,.75);margin-top:7px;padding-top:7px;border-top:1px solid var(--border);}
+
+/* MAP */
+#map{height:580px;border-radius:12px;border:1px solid var(--border);}
+
+.map-legend{display:flex;flex-wrap:wrap;gap:18px;padding:14px 20px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-top:12px;}
+.li{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--grey);}
+.li b{color:var(--white);}
+
+/* CHARTS */
+.cg2{display:grid;grid-template-columns:2fr 1fr;gap:22px;margin-bottom:22px;}
+.cg22{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px;}
+.cg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-bottom:22px;}
+.cbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px;}
+.ctitle{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.5px;margin-bottom:18px;}
+.cwrap{position:relative;}
+.cwrap.h280{height:280px;}
+.cwrap.h320{height:320px;}
+.cwrap.h360{height:360px;}
+.csrc{font-family:'DM Mono',monospace;font-size:.58rem;color:rgba(122,139,168,.4);margin-top:10px;line-height:1.5;}
+
+/* TABLE */
+.tbox{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+table{width:100%;border-collapse:collapse;}
+th{background:rgba(45,125,210,.1);color:var(--teal);padding:11px 14px;text-align:left;font-family:'DM Mono',monospace;font-size:.64rem;text-transform:uppercase;letter-spacing:1.5px;border-bottom:1px solid var(--border);}
+td{padding:10px 14px;font-size:.81rem;border-bottom:1px solid rgba(255,255,255,.04);color:rgba(234,240,255,.82);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.025);}
+.rk{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-family:'DM Mono',monospace;font-weight:700;}
+.au{background:rgba(245,166,35,.18);color:var(--gold);}
+.ag{background:rgba(190,190,190,.15);color:#ccc;}
+.br{background:rgba(180,100,40,.18);color:#cd7f32;}
+.no{background:rgba(45,125,210,.18);color:var(--blue);}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.66rem;font-family:'DM Mono',monospace;}
+.bh{background:rgba(0,194,212,.12);color:var(--teal);border:1px solid rgba(0,194,212,.25);}
+.bl{background:rgba(245,166,35,.12);color:var(--gold);border:1px solid rgba(245,166,35,.25);}
+.breg{background:rgba(45,125,210,.12);color:var(--blue);border:1px solid rgba(45,125,210,.25);}
+.bbase{background:rgba(45,198,83,.12);color:var(--green);border:1px solid rgba(45,198,83,.25);}
+.besc{background:rgba(45,125,210,.12);color:var(--blue);border:1px solid rgba(45,125,210,.25);}
+.bmix{background:rgba(245,166,35,.12);color:var(--gold);border:1px solid rgba(245,166,35,.25);}
+.bwarn{background:rgba(230,57,70,.12);color:var(--red);border:1px solid rgba(230,57,70,.25);}
+.up{color:var(--green);font-weight:600;}
+
+/* CALLOUT */
+.call{background:rgba(0,194,212,.05);border:1px solid rgba(0,194,212,.15);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;padding:16px 22px;margin:18px 0;font-size:.85rem;line-height:1.75;color:rgba(234,240,255,.78);}
+.call.r{background:rgba(230,57,70,.05);border-color:rgba(230,57,70,.15);border-left-color:var(--red);}
+.call.g{background:rgba(245,166,35,.05);border-color:rgba(245,166,35,.15);border-left-color:var(--gold);}
+.call strong{color:var(--teal);}
+.call.r strong{color:var(--red);}
+.call.g strong{color:var(--gold);}
+
+/* PROGRESS */
+.prog{margin-bottom:12px;}
+.prog-lbl{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:5px;color:rgba(234,240,255,.82);}
+.prog-lbl span:last-child{font-family:'DM Mono',monospace;color:var(--teal);font-size:.72rem;}
+.prog-bar{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--teal));}
+.prog-fill.g{background:linear-gradient(90deg,var(--gold),#ffd166);}
+
+/* Leaflet popup override */
+.leaflet-popup-content-wrapper{background:rgba(4,12,28,.97)!important;border:1px solid rgba(0,194,212,.4)!important;border-radius:10px!important;box-shadow:0 8px 32px rgba(0,0,0,.7)!important;color:var(--white)!important;}
+.leaflet-popup-tip{background:rgba(4,12,28,.97)!important;}
+.leaflet-popup-content{color:var(--white)!important;font-family:'DM Sans',sans-serif!important;font-size:13px!important;line-height:1.55!important;margin:14px 18px!important;}
+.popup-title{font-size:.95rem;font-weight:700;margin-bottom:4px;}
+.popup-num{font-size:1.4rem;font-weight:800;line-height:1;margin-bottom:5px;}
+.popup-row{font-size:.77rem;color:var(--grey);padding:2px 0;}
+.popup-row b{color:rgba(234,240,255,.88);}
+.popup-info{font-size:.72rem;color:var(--grey);margin-top:6px;border-top:1px solid rgba(255,255,255,.08);padding-top:6px;}
+
+footer{background:var(--navy2);border-top:1px solid var(--border);text-align:center;padding:28px;font-size:.75rem;color:var(--grey);}
+footer strong{color:var(--white);}
+
+@media(max-width:1024px){
+  header{grid-template-columns:1fr;padding:28px;}
+  .hkpis{grid-template-columns:repeat(4,1fr);}
+  main{padding:28px 24px;}
+  .cg2,.cg22,.cg3{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="flag"><span class="fg"></span><span class="fw"></span><span class="fr"></span></div>
+    <p class="ey">Práctica 4 · Análisis Integrado · Transporte Italia · 2024</p>
+    <h1>TRANSPORTE AÉREO<br>& <em>CRUCEROS</em><br>ITALIA</h1>
+    <p class="hsub">Análisis territorial integrado del sistema de transporte aéreo y marítimo de cruceros de Italia. 45 aeropuertos · 64 puertos activos · Datos oficiales verificados: ENAC · Assaeroporti · Assoporti · Risposte Turismo · Cemar Agency Network · Eurostat 2024.</p>
+    <div class="hbadges">
+      <span class="hb t">✈️ 45 Aeropuertos · ENAC 2024</span>
+      <span class="hb g">⚓ 64 Puertos activos · Risposte Turismo 2025</span>
+      <span class="hb r">🌍 27,6% Cuota cruceros UE · Eurostat 2025</span>
+    </div>
+  </div>
+  <div class="hkpis">
+    <div class="hk"><div class="hk-n">219M</div><div class="hk-l">✈️ Pasajeros aéreos 2024</div><div class="hk-s">Assaeroporti 2025 · +11,1% vs 2023</div></div>
+    <div class="hk g"><div class="hk-n">14,2M</div><div class="hk-l">⚓ Cruceristas 2024</div><div class="hk-s">Risposte Turismo 2025 · Récord histórico</div></div>
+    <div class="hk r"><div class="hk-n">64</div><div class="hk-l">🚢 Puertos activos cruceros</div><div class="hk-s">Risposte Turismo 2025 · 56 terminales</div></div>
+    <div class="hk gr"><div class="hk-n">27,6%</div><div class="hk-l">🇪🇺 Cuota cruceros UE</div><div class="hk-s">Eurostat nov. 2025 · 1ª potencia Med.</div></div>
+    <div class="hk"><div class="hk-n">45</div><div class="hk-l">✈️ Aeropuertos activos</div><div class="hk-s">ENAC 2024 · 2HUB·3LCC·12Reg·25Sec</div></div>
+    <div class="hk g"><div class="hk-n">166</div><div class="hk-l">🚢 Buques distintos 2024</div><div class="hk-s">Cemar Agency Network · 53 compañías</div></div>
+    <div class="hk r"><div class="hk-n">93.000</div><div class="hk-l">👷 Empleos directos cruceros</div><div class="hk-s">Risposte Turismo 2025 · 25% cuota UE</div></div>
+    <div class="hk gr"><div class="hk-n">+13%</div><div class="hk-l">📈 Cruceros vs récord 2019</div><div class="hk-s">Superado nivel prepandemia 2024</div></div>
+  </div>
+</header>
+
+<nav><ul>
+  <li><a href="#s1">Indicadores</a></li>
+  <li><a href="#s2">🗺️ Mapa Integrado</a></li>
+  <li><a href="#s3">✈️ Transporte Aéreo</a></li>
+  <li><a href="#s4">⚓ Cruceros</a></li>
+  <li><a href="#s5">📈 Evolución</a></li>
+  <li><a href="#s6">🌐 Conectividad</a></li>
+  <li><a href="#s7">📅 Estacionalidad</a></li>
+  <li><a href="#s8">♻️ Sostenibilidad</a></li>
+</ul></nav>
+
+<main>
+
+<!-- S1: INDICADORES -->
+<section id="s1">
+  <div class="sec-hd"><span class="sec-tag">01 · Indicadores</span><h2>CIFRAS CLAVE VERIFICADAS 2024</h2></div>
+  <div class="kgrid">
+    <div class="kpi t"><div class="kpi-ico">✈️</div><div class="kpi-v">219M</div><div class="kpi-l">Pasajeros aéreos totales 2024</div><div class="kpi-s">+11,1% vs 2023 · Récord histórico · Assaeroporti 2025</div></div>
+    <div class="kpi b"><div class="kpi-ico">🛫</div><div class="kpi-v">45</div><div class="kpi-l">Aeropuertos con tráfico comercial</div><div class="kpi-s">2 HUB · 3 LCC · 12 Regional · 25 Secundario · ENAC 2024</div></div>
+    <div class="kpi g"><div class="kpi-ico">⚓</div><div class="kpi-v">14,2M</div><div class="kpi-l">Cruceristas movimentados 2024</div><div class="kpi-s">13.850.345 emb/desemb · Assoporti / Risposte Turismo 2025</div></div>
+    <div class="kpi r"><div class="kpi-ico">🏗️</div><div class="kpi-v">64</div><div class="kpi-l">Puertos activos cruceros 2024</div><div class="kpi-s">56 terminales · 18 puertos &gt;100.000 pax · Risposte Turismo 2025</div></div>
+    <div class="kpi gr"><div class="kpi-ico">🌍</div><div class="kpi-v">27,6%</div><div class="kpi-l">Cuota cruceros Unión Europea</div><div class="kpi-s">4,9M embarcos/desembarcos · 1ª potencia mediterránea · Eurostat 2025</div></div>
+    <div class="kpi t"><div class="kpi-ico">🚢</div><div class="kpi-v">166</div><div class="kpi-l">Buques distintos en puertos IT</div><div class="kpi-s">De 53 compañías navieras · Cemar Agency Network 2024</div></div>
+    <div class="kpi g"><div class="kpi-ico">💶</div><div class="kpi-v">15.600M€</div><div class="kpi-l">Impacto económico cruceros</div><div class="kpi-s">PIB: 6.600M€ · 93.000 empleos · Risposte Turismo 2025</div></div>
+    <div class="kpi b"><div class="kpi-ico">🏆</div><div class="kpi-v">49,2M</div><div class="kpi-l">Pasajeros FCO Roma — 1er aeropuerto</div><div class="kpi-s">+21% vs 2023 · 8º Best Airport ACI World · ADR 2024</div></div>
+  </div>
+</section>
+
+<!-- S2: MAPA -->
+<section id="s2">
+  <div class="sec-hd"><span class="sec-tag">02 · Mapa</span><h2>MAPA INTEGRADO DE INFRAESTRUCTURAS</h2></div>
+  <p style="font-size:.85rem;color:var(--grey);margin-bottom:16px;">Haz clic en cualquier icono para ver información detallada. ✈️ Aviones = Aeropuertos por categoría · 🚢 Barcos = Puertos de cruceros por tipo.</p>
+  <div id="map"></div>
+  <div class="map-legend">
+    <div class="li"><svg width="16" height="16" viewBox="0 0 24 24" fill="#00c2d4"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><b>HUB</b> &gt;25M pax</div>
+    <div class="li"><svg width="14" height="14" viewBox="0 0 24 24" fill="#e63946"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><b>Gran Aeropuerto</b> 10–25M</div>
+    <div class="li"><svg width="13" height="13" viewBox="0 0 24 24" fill="#f5a623"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><b>LCC Gateway</b></div>
+    <div class="li"><svg width="12" height="12" viewBox="0 0 24 24" fill="#2d7dd2"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><b>Regional</b></div>
+    <div class="li"><svg width="10" height="10" viewBox="0 0 24 24" fill="#546e7a"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><b>Secundario</b></div>
+    <div class="li" style="padding-left:14px;border-left:1px solid var(--border);margin-left:4px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#2dc653"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.37 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.64 2.63.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L19 10.62V6c0-1.1-.9-2-2-2h-3V1H10v3H7c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.14.52-.06.78L3.95 19zM7 6h10v3.97L12 8 7 9.97V6z"/></svg>
+      <b>Puerto Base</b></div>
+    <div class="li"><svg width="14" height="14" viewBox="0 0 24 24" fill="#f5a623"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.37 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.64 2.63.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L19 10.62V6c0-1.1-.9-2-2-2h-3V1H10v3H7c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.14.52-.06.78L3.95 19zM7 6h10v3.97L12 8 7 9.97V6z"/></svg><b>Puerto Mixto</b></div>
+    <div class="li"><svg width="13" height="13" viewBox="0 0 24 24" fill="#2d7dd2"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.37 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.64 2.63.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L19 10.62V6c0-1.1-.9-2-2-2h-3V1H10v3H7c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.14.52-.06.78L3.95 19zM7 6h10v3.97L12 8 7 9.97V6z"/></svg><b>Puerto de Escala</b></div>
+    <div class="li"><svg width="13" height="13" viewBox="0 0 24 24" fill="#e63946"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.37 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.64 2.63.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L19 10.62V6c0-1.1-.9-2-2-2h-3V1H10v3H7c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.14.52-.06.78L3.95 19zM7 6h10v3.97L12 8 7 9.97V6z"/></svg><b>⚠️ Restricción</b></div>
+  </div>
+  <p class="csrc" style="margin-top:8px;">Fuentes: Assaeroporti (2025) · Assoporti (2025) · ENAC (2025) · Cemar Agency Network (2024). Mapa base: OpenStreetMap / CartoDB contributors.</p>
+</section>
+
+<!-- S3: AÉREO -->
+<section id="s3">
+  <div class="sec-hd"><span class="sec-tag">03 · Aéreo</span><h2>SISTEMA DE TRANSPORTE AÉREO</h2></div>
+  <div class="cg2">
+    <div class="cbox">
+      <div class="ctitle">TOP 10 AEROPUERTOS POR PASAJEROS 2024 (millones)</div>
+      <div class="cwrap h360"><canvas id="cAero"></canvas></div>
+      <p class="csrc">Fuente: Assaeroporti, Dati di Traffico 2024 · Aeroporti di Roma, Traffic Data December 2024</p>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">DISTRIBUCIÓN POR CATEGORÍA (45 aeropuertos)</div>
+      <div class="cwrap h360"><canvas id="cCatAero"></canvas></div>
+      <p class="csrc">Fuente: ENAC, Relazione Annuale 2024. Total oficial: 45 aeropuertos.</p>
+    </div>
+  </div>
+  <div class="tbox">
+    <table>
+      <thead><tr><th>#</th><th>Aeropuerto</th><th>IATA</th><th>Pasajeros 2024</th><th>Var.</th><th>Categoría</th><th>Operador</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rk au">1</span></td><td><b>Roma Fiumicino "Leonardo da Vinci"</b></td><td>FCO</td><td><b>49.203.734</b></td><td class="up">+21%</td><td><span class="badge bh">HUB Internacional</span></td><td>Aeroporti di Roma (ADR)</td></tr>
+        <tr><td><span class="rk ag">2</span></td><td><b>Milán Malpensa</b></td><td>MXP</td><td><b>28.910.368</b></td><td class="up">+8%</td><td><span class="badge bh">HUB Cargo</span></td><td>SEA SpA</td></tr>
+        <tr><td><span class="rk br">3</span></td><td>Bérgamo Orio al Serio "Il Caravaggio"</td><td>BGY</td><td>17.353.573</td><td class="up">+9%</td><td><span class="badge bl">LCC Gateway</span></td><td>SACBO SpA</td></tr>
+        <tr><td><span class="rk no">4</span></td><td>Nápoles Capodichino</td><td>NAP</td><td>12.650.478</td><td class="up">+10%</td><td><span class="badge breg">Regional</span></td><td>Gesac SpA</td></tr>
+        <tr><td><span class="rk no">5</span></td><td>Catania Fontanarossa</td><td>CTA</td><td>12.346.530</td><td class="up">+7%</td><td><span class="badge breg">Regional</span></td><td>SAC SpA</td></tr>
+        <tr><td><span class="rk no">6</span></td><td>Venecia Marco Polo</td><td>VCE</td><td>11.590.356</td><td class="up">+2%</td><td><span class="badge breg">Gate Intercontinental</span></td><td>SAVE SpA</td></tr>
+        <tr><td><span class="rk no">7</span></td><td>Bolonia G. Marconi</td><td>BLQ</td><td>10.775.972</td><td class="up">+12%</td><td><span class="badge breg">Turístico Internacional</span></td><td>Aeroporto di Bologna</td></tr>
+        <tr><td><span class="rk no">8</span></td><td>Milán Linate</td><td>LIN</td><td>10.650.990</td><td class="up">+6%</td><td><span class="badge breg">Urbano</span></td><td>SEA SpA</td></tr>
+        <tr><td><span class="rk no">9</span></td><td>Palermo Falcone e Borsellino</td><td>PMO</td><td>8.921.833</td><td class="up">+8%</td><td><span class="badge breg">Regional</span></td><td>GESAP SpA</td></tr>
+        <tr><td><span class="rk no">10</span></td><td>Bari Karol Wojtyla</td><td>BRI</td><td>7.273.141</td><td class="up">+14%</td><td><span class="badge breg">Regional</span></td><td>Aeroporti di Puglia</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="call"><strong>Sistema Polo Aeroportuale:</strong> Italia ha desarrollado el concepto de "polos aeroportuarios". El Polo Nordest (VCE+TSF+VRN+VBS) gestionó 18,3M pax. El sistema romano (FCO+CIA) superó 53,1M. Roma Fiumicino obtuvo por <strong>8ª vez consecutiva el Best Airport Award de ACI World</strong>. En 2025 FCO superó por primera vez los 50 millones anuales.</div>
+</section>
+
+<!-- S4: CRUCEROS -->
+<section id="s4">
+  <div class="sec-hd"><span class="sec-tag">04 · Cruceros</span><h2>SISTEMA PORTUARIO DE CRUCEROS</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:28px;">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--teal)">64</div>
+      <div style="font-size:.66rem;color:var(--grey);text-transform:uppercase;line-height:1.4">Puertos activos 2024<br><span style="color:rgba(0,194,212,.5);font-size:.58rem">Risposte Turismo 2025</span></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold)">56</div>
+      <div style="font-size:.66rem;color:var(--grey);text-transform:uppercase;line-height:1.4">Terminales cruceros<br><span style="color:rgba(245,166,35,.5);font-size:.58rem">+Porto Corsini 2024</span></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--green)">18</div>
+      <div style="font-size:.66rem;color:var(--grey);text-transform:uppercase;line-height:1.4">Puertos &gt;100K pax<br><span style="color:rgba(45,198,83,.5);font-size:.58rem">Récord histórico 2024</span></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--red)">93%</div>
+      <div style="font-size:.66rem;color:var(--grey);text-transform:uppercase;line-height:1.4">Tráfico en top 15<br><span style="color:rgba(230,57,70,.5);font-size:.58rem">Alta concentración</span></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--teal)">166</div>
+      <div style="font-size:.66rem;color:var(--grey);text-transform:uppercase;line-height:1.4">Buques distintos<br><span style="color:rgba(0,194,212,.5);font-size:.58rem">53 compañías navieras</span></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold)">~5.100</div>
+      <div style="font-size:.66rem;color:var(--grey);text-transform:uppercase;line-height:1.4">Escalas anuales<br><span style="color:rgba(245,166,35,.5);font-size:.58rem">Risposte Turismo 2025</span></div>
+    </div>
+  </div>
+  <div class="cg2">
+    <div class="cbox">
+      <div class="ctitle">TOP 10 PUERTOS POR CRUCERISTAS 2024</div>
+      <div class="cwrap h360"><canvas id="cPuertos"></canvas></div>
+      <p class="csrc">Fuente: Assoporti, Dati consuntivi traffici portuali italiani Gennaio–Dicembre 2024 · Cemar Agency Network (2024)</p>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">PUERTOS POR TIPO (20 principales mapeados)</div>
+      <div class="cwrap h360"><canvas id="cTipoPuertos"></canvas></div>
+      <p class="csrc">Fuente: Assoporti (2025). Total activos: 64 (Risposte Turismo 2025).</p>
+    </div>
+  </div>
+  <div class="tbox">
+    <table>
+      <thead><tr><th>#</th><th>Puerto</th><th>Región</th><th>Cruceristas 2024</th><th>Escalas</th><th>Tipo</th><th>Restricciones</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rk au">1</span></td><td><b>Civitavecchia (Roma)</b></td><td>Lacio</td><td><b>3.500.000</b></td><td>~850</td><td><span class="badge bbase">Puerto Base</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk ag">2</span></td><td><b>Nápoles</b></td><td>Campania</td><td><b>1.739.127</b></td><td>466</td><td><span class="badge bmix">Puerto Mixto</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk br">3</span></td><td>Génova</td><td>Liguria</td><td>1.531.406</td><td>304</td><td><span class="badge bbase">Puerto Base</span></td><td>EU ETS 2024</td></tr>
+        <tr><td><span class="rk no">4</span></td><td>Palermo</td><td>Sicilia</td><td>968.936</td><td>227</td><td><span class="badge besc">Escala</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk no">5</span></td><td>Livorno</td><td>Toscana</td><td>864.133</td><td>356</td><td><span class="badge besc">Escala</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk no">6</span></td><td>Savona</td><td>Liguria</td><td>752.287</td><td>136</td><td><span class="badge bbase">Puerto Base</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk no">7</span></td><td>La Spezia</td><td>Liguria</td><td>640.496</td><td>160</td><td><span class="badge besc">Escala</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk no">8</span></td><td>Mesina</td><td>Sicilia</td><td>617.477</td><td>227</td><td><span class="badge besc">Escala</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk no">9</span></td><td>Cagliari</td><td>Cerdeña</td><td>541.212</td><td>178</td><td><span class="badge besc">Escala</span></td><td>Ninguna</td></tr>
+        <tr><td><span class="rk no">10</span></td><td>Venecia (Marghera)</td><td>Véneto</td><td>547.587</td><td>240</td><td><span class="badge bwarn">⚠️ Regulación</span></td><td>Decreto MIMS 2021</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="call r"><strong>⚠️ Caso Venecia — Decreto MIMS 2021:</strong> Prohibición permanente de buques &gt;25.000 GRT en la laguna histórica. Resultado: <strong>-66% de tráfico respecto a 2019</strong> (de 1,54M a ~548K pasajeros en 2024). UNESCO valoró positivamente la medida. Redirigidos a Porto Marghera y Fusina.</div>
+</section>
+
+<!-- S5: EVOLUCIÓN -->
+<section id="s5">
+  <div class="sec-hd"><span class="sec-tag">05 · Evolución</span><h2>EVOLUCIÓN HISTÓRICA 2019–2025</h2></div>
+  <div class="cg22">
+    <div class="cbox">
+      <div class="ctitle">TRÁFICO AÉREO DE PASAJEROS EN ITALIA 2019–2025 (millones)</div>
+      <div class="cwrap h320"><canvas id="cEvolAereo"></canvas></div>
+      <p class="csrc">Fuente: Assaeroporti (2025); ENAC 2024. *2025: proyección anualizada basada en H1 2025 (+6,2%).</p>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">CRUCERISTAS EN ITALIA 2015–2024 (millones)</div>
+      <div class="cwrap h320"><canvas id="cEvolCruceros"></canvas></div>
+      <p class="csrc">Fuente: Assoporti (2025); Risposte Turismo, Italian Cruise Watch 2024.</p>
+    </div>
+  </div>
+  <div class="call g"><strong>Recuperación post-COVID:</strong> Italia fue el país europeo con mayor tasa de recuperación aérea en 2023–2024, con +11,1% (vs +6% media UE). Los cruceros superaron el récord prepandemia en 2024 con <strong>+13% sobre 2019</strong>. Ambos sectores proyectan tendencia positiva para 2025.</div>
+</section>
+
+<!-- S6: CONECTIVIDAD -->
+<section id="s6">
+  <div class="sec-hd"><span class="sec-tag">06 · Conectividad</span><h2>CONECTIVIDAD Y MERCADOS EMISORES</h2></div>
+  <div class="cg3">
+    <div class="cbox">
+      <div class="ctitle">DOMÉSTICO VS INTERNACIONAL 2024</div>
+      <div class="cwrap h280"><canvas id="cDomInt"></canvas></div>
+      <p class="csrc">Fuente: Assaeroporti 2024. Total: 219M pax.</p>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">DISTRIBUCIÓN GEOGRÁFICA FCO 2025</div>
+      <div class="cwrap h280"><canvas id="cGeo"></canvas></div>
+      <p class="csrc">Fuente: Aeroporti 2030, Traffic Data 2025.</p>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">CUOTA CRUCEROS EN EUROPA 2023</div>
+      <div class="cwrap h280"><canvas id="cCuotaUE"></canvas></div>
+      <p class="csrc">Fuente: Eurostat — Maritime passenger statistics (nov. 2025).</p>
+    </div>
+  </div>
+  <div class="cbox">
+    <div class="ctitle">PRINCIPALES MERCADOS EMISORES INTERNACIONALES — AEROPUERTOS ITALIANOS 2024</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:8px;">
+      <div>
+        <div class="prog"><div class="prog-lbl"><span>🇪🇸 España</span><span>100</span></div><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇬🇧 Reino Unido</span><span>88</span></div><div class="prog-bar"><div class="prog-fill" style="width:88%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇫🇷 Francia</span><span>82</span></div><div class="prog-bar"><div class="prog-fill" style="width:82%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇩🇪 Alemania</span><span>76</span></div><div class="prog-bar"><div class="prog-fill" style="width:76%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇺🇸 Estados Unidos</span><span>58</span></div><div class="prog-bar"><div class="prog-fill g" style="width:58%"></div></div></div>
+      </div>
+      <div>
+        <div class="prog"><div class="prog-lbl"><span>🇳🇱 Países Bajos</span><span>52</span></div><div class="prog-bar"><div class="prog-fill" style="width:52%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇦🇪 Emiratos Árabes</span><span>38</span></div><div class="prog-bar"><div class="prog-fill g" style="width:38%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇵🇱 Polonia</span><span>34</span></div><div class="prog-bar"><div class="prog-fill" style="width:34%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇦🇱 Albania</span><span>30</span></div><div class="prog-bar"><div class="prog-fill" style="width:30%"></div></div></div>
+        <div class="prog"><div class="prog-lbl"><span>🇧🇪 Bélgica</span><span>28</span></div><div class="prog-bar"><div class="prog-fill" style="width:28%"></div></div></div>
+      </div>
+    </div>
+    <p class="csrc">Índice de relevancia relativa (España=100). Fuente: Aeroporti 2030; ENAC 2024. Elaboración propia.</p>
+  </div>
+</section>
+
+<!-- S7: ESTACIONALIDAD -->
+<section id="s7">
+  <div class="sec-hd"><span class="sec-tag">07 · Estacionalidad</span><h2>ESTACIONALIDAD Y DISTRIBUCIÓN TEMPORAL</h2></div>
+  <div class="cg22">
+    <div class="cbox">
+      <div class="ctitle">TRÁFICO AÉREO MENSUAL ITALIA 2024 (millones pax)</div>
+      <div class="cwrap h280"><canvas id="cMensAereo"></canvas></div>
+      <p class="csrc">Fuente: Aeroporti 2030; ENAC 2024. Pico: agosto 23,5M pax (récord mensual histórico).</p>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">ESCALAS DE CRUCEROS POR MES — ITALIA 2024 (~5.100 total)</div>
+      <div class="cwrap h280"><canvas id="cMensCruceros"></canvas></div>
+      <p class="csrc">Fuente: Cemar Agency Network (2024). Récord: 28 buques simultáneos + 87.000 pax (8 junio 2024).</p>
+    </div>
+  </div>
+</section>
+
+<!-- S8: SOSTENIBILIDAD -->
+<section id="s8">
+  <div class="sec-hd"><span class="sec-tag">08 · Sostenibilidad</span><h2>IMPACTO AMBIENTAL Y REGULACIÓN</h2></div>
+  <div class="cg22">
+    <div class="cbox">
+      <div class="ctitle">EMISIONES CO₂ POR MODO DE TRANSPORTE (g CO₂/pax·km)</div>
+      <div class="cwrap h280"><canvas id="cEmisiones"></canvas></div>
+      <p class="csrc">Fuente: ICCT (2024); Transport & Environment (2024).</p>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">GASTO MEDIO POR TIPO DE TURISTA (€/persona)</div>
+      <div class="cwrap h280"><canvas id="cGasto"></canvas></div>
+      <p class="csrc">Fuente: Sustainable Business Review (2024); ISTAT (2025).</p>
+    </div>
+  </div>
+  <div class="call r"><strong>Huella ambiental cruceros:</strong> Un crucerista emite <strong>421 kg CO₂/día</strong>, frente a 255 g/km del avión. Carnival Corp. emitió 9,5 millones de toneladas de CO₂ en 2023. Sin embargo el sector invierte en <strong>shore power</strong> en Génova, Civitavecchia y La Spezia. <strong>Objetivo Net Zero 2050</strong> comprometido por CLIA.</div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Análisis Integrado del Transporte Aéreo y de Cruceros de Italia · Práctica 4 · 2024/2025</strong></p>
+  <p style="margin-top:8px;">Fuentes: ENAC · Assaeroporti · ADR · Assoporti · CLIA · Risposte Turismo · Eurostat · ISTAT · Cemar Agency Network · Transport & Environment · ICCT · UNESCO · MIMS</p>
+  <p style="margin-top:8px;opacity:.45;">Datos verificados 2024. Elaboración: abril 2026.</p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// LEAFLET MAP — mismo sistema que P2 y P3
+// ═══════════════════════════════════════════════════════
+const map = L.map('map').setView([42.5, 13.0], 5.8);
+
+// CartoDB light (mismo que P3)
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap contributors, © CartoDB | Datos: ENAC · Assaeroporti · Assoporti 2024',
+  maxZoom: 18
+}).addTo(map);
+
+// ── SVG ICONS ────────────────────────────────────────
+// Plane SVG icon (Material Design airplane path)
+function makePlaneIcon(color, size) {
+  const s = size;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24">
+    <filter id="glow${color.replace('#','')}">
+      <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path fill="${color}" filter="url(#glow${color.replace('#','')})"
+      d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+    <circle cx="12" cy="12" r="2.5" fill="white" opacity="0.3"/>
+  </svg>`;
+  return L.divIcon({
+    html: svg,
+    className: '',
+    iconSize: [s, s],
+    iconAnchor: [s/2, s/2],
+    popupAnchor: [0, -s/2]
+  });
+}
+
+// Ship SVG icon (Material Design directions_boat path)
+function makeShipIcon(color, size) {
+  const s = size;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24">
+    <filter id="sglow${color.replace('#','')}">
+      <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path fill="${color}" filter="url(#sglow${color.replace('#','')})"
+      d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.37 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.64 2.63.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L19 10.62V6c0-1.1-.9-2-2-2h-3V1H10v3H7c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.14.52-.06.78L3.95 19zM7 6h10v3.97L12 8 7 9.97V6z"/>
+  </svg>`;
+  return L.divIcon({
+    html: svg,
+    className: '',
+    iconSize: [s, s],
+    iconAnchor: [s/2, s/2],
+    popupAnchor: [0, -s/2]
+  });
+}
+
+// ── COLOR & SIZE HELPERS ──────────────────────────────
+function aColor(tipo) {
+  return {hub:'#00c2d4', grande:'#e63946', lcc:'#f5a623', regional:'#2d7dd2', secundario:'#546e7a'}[tipo] || '#546e7a';
+}
+function aSize(pax) {
+  return pax > 25 ? 34 : pax > 10 ? 28 : pax > 5 ? 24 : pax > 2 ? 20 : pax > 0.5 ? 17 : 14;
+}
+function pColor(tipo) {
+  return {base:'#2dc653', mixto:'#f5a623', escala:'#2d7dd2', regulacion:'#e63946'}[tipo] || '#2d7dd2';
+}
+function pSize(pax) {
+  return pax > 1000000 ? 30 : pax > 500000 ? 26 : pax > 200000 ? 22 : pax > 50000 ? 19 : 16;
+}
+
+// ── AIRPORTS DATA ─────────────────────────────────────
+const airports = [
+  {n:"Roma Fiumicino",lat:41.7999,lng:12.2462,pax:49.2,tipo:"hub",iata:"FCO",cat:"HUB Internacional",op:"Aeroporti di Roma",reg:"Lacio",var:"+21%"},
+  {n:"Milán Malpensa",lat:45.6301,lng:8.7231,pax:28.9,tipo:"hub",iata:"MXP",cat:"HUB Secundario/Cargo",op:"SEA SpA",reg:"Lombardía",var:"+8%"},
+  {n:"Bérgamo Orio al Serio",lat:45.6674,lng:9.7046,pax:17.35,tipo:"lcc",iata:"BGY",cat:"LCC Gateway",op:"SACBO SpA",reg:"Lombardía",var:"+9%"},
+  {n:"Nápoles Capodichino",lat:40.886,lng:14.2908,pax:12.65,tipo:"grande",iata:"NAP",cat:"Regional",op:"Gesac SpA",reg:"Campania",var:"+10%"},
+  {n:"Catania Fontanarossa",lat:37.4668,lng:15.0664,pax:12.35,tipo:"grande",iata:"CTA",cat:"Regional",op:"SAC SpA",reg:"Sicilia",var:"+7%"},
+  {n:"Venecia Marco Polo",lat:45.5053,lng:12.3519,pax:11.59,tipo:"grande",iata:"VCE",cat:"Gate Intercontinental",op:"SAVE SpA",reg:"Véneto",var:"+2%"},
+  {n:"Bolonia G. Marconi",lat:44.5354,lng:11.2887,pax:10.78,tipo:"grande",iata:"BLQ",cat:"Turístico Internacional",op:"Aeroporto di Bologna",reg:"Emilia-Romaña",var:"+12%"},
+  {n:"Milán Linate",lat:45.4453,lng:9.2768,pax:10.65,tipo:"grande",iata:"LIN",cat:"Urbano",op:"SEA SpA",reg:"Lombardía",var:"+6%"},
+  {n:"Palermo Falcone Borsellino",lat:38.1796,lng:13.091,pax:8.92,tipo:"regional",iata:"PMO",cat:"Regional",op:"GESAP SpA",reg:"Sicilia",var:"+8%"},
+  {n:"Bari Karol Wojtyla",lat:41.1389,lng:16.7606,pax:7.27,tipo:"regional",iata:"BRI",cat:"Regional",op:"Aeroporti di Puglia",reg:"Puglia",var:"+14%"},
+  {n:"Pisa Galileo Galilei",lat:43.6839,lng:10.3927,pax:5.8,tipo:"regional",iata:"PSA",cat:"Turístico Regional",op:"Toscana Aeroporti",reg:"Toscana",var:"+9%"},
+  {n:"Cagliari Elmas",lat:39.2515,lng:9.0543,pax:4.8,tipo:"regional",iata:"CAG",cat:"Regional",op:"SOGAER",reg:"Cerdeña",var:"+11%"},
+  {n:"Roma Ciampino",lat:41.7994,lng:12.5949,pax:3.9,tipo:"lcc",iata:"CIA",cat:"LCC Gateway",op:"ADR",reg:"Lacio",var:"+4%"},
+  {n:"Florencia Amerigo Vespucci",lat:43.8099,lng:11.2051,pax:3.2,tipo:"regional",iata:"FLR",cat:"Turístico",op:"Toscana Aeroporti",reg:"Toscana",var:"+13%"},
+  {n:"Verona Catullo",lat:45.3957,lng:10.8885,pax:3.7,tipo:"regional",iata:"VRN",cat:"Turístico Regional",op:"Aeroporto Catullo",reg:"Véneto",var:"+7%"},
+  {n:"Turín Caselle",lat:45.2009,lng:7.6496,pax:3.5,tipo:"regional",iata:"TRN",cat:"Regional Norte",op:"SAGAT SpA",reg:"Piamonte",var:"+5%"},
+  {n:"Treviso Antonio Canova",lat:45.6484,lng:12.1944,pax:3.0,tipo:"lcc",iata:"TSF",cat:"LCC Gateway",op:"SAVE SpA",reg:"Véneto",var:"+6%"},
+  {n:"Olbia Costa Smeralda",lat:40.8987,lng:9.5177,pax:2.9,tipo:"regional",iata:"OLB",cat:"Turístico Estacional",op:"GEASAR SpA",reg:"Cerdeña",var:"+15%"},
+  {n:"Brindisi Papola Casale",lat:40.6576,lng:17.947,pax:2.8,tipo:"regional",iata:"BDS",cat:"Regional",op:"Aeroporti di Puglia",reg:"Puglia",var:"+8%"},
+  {n:"Lamezia Terme",lat:38.9054,lng:16.2423,pax:2.5,tipo:"regional",iata:"SUF",cat:"Regional",op:"SACAL",reg:"Calabria",var:"+6%"},
+  {n:"Génova Cristoforo Colombo",lat:44.4133,lng:8.8375,pax:1.6,tipo:"secundario",iata:"GOA",cat:"Secundario",op:"Aeroporto di Genova",reg:"Liguria",var:"+7%"},
+  {n:"Alghero Riviera del Corallo",lat:40.6321,lng:8.2908,pax:1.8,tipo:"secundario",iata:"AHO",cat:"Turístico",op:"SOGEAAL",reg:"Cerdeña",var:"+9%"},
+  {n:"Trieste Ronchi dei Legionari",lat:45.8275,lng:13.4722,pax:0.76,tipo:"secundario",iata:"TRS",cat:"Secundario",op:"AdriAirport",reg:"Friuli-V.G.",var:"+5%"},
+  {n:"Ancona Falconara",lat:43.6163,lng:13.3623,pax:0.65,tipo:"secundario",iata:"AOI",cat:"Secundario",op:"Aeroporto Marche",reg:"Marcas",var:"+4%"},
+  {n:"Reggio Calabria",lat:38.0712,lng:15.6516,pax:0.85,tipo:"secundario",iata:"REG",cat:"Secundario",op:"SACAL",reg:"Calabria",var:"+3%"},
+  {n:"Pescara Pasquale Liberi",lat:42.4317,lng:14.1811,pax:0.55,tipo:"secundario",iata:"PSR",cat:"Secundario",op:"SAGA SpA",reg:"Abruzzo",var:"+2%"},
+  {n:"Rímini Federico Fellini",lat:44.0203,lng:12.6117,pax:0.9,tipo:"secundario",iata:"RMI",cat:"Turístico",op:"Aeroporto Fellini",reg:"Emilia-Romaña",var:"+8%"},
+  {n:"Comiso Pio La Torre",lat:36.9946,lng:14.6071,pax:0.45,tipo:"secundario",iata:"CIY",cat:"Secundario",op:"SAC SpA",reg:"Sicilia",var:"+6%"},
+  {n:"Trapani Birgi",lat:37.9114,lng:12.4878,pax:0.9,tipo:"secundario",iata:"TPS",cat:"Secundario",op:"Airgest SpA",reg:"Sicilia",var:"+5%"},
+  {n:"Brescia Montichiari",lat:45.4284,lng:10.3306,pax:0.8,tipo:"secundario",iata:"VBS",cat:"Cargo/Chárteres",op:"SACBO",reg:"Lombardía",var:"+3%"},
+  {n:"Perugia San Francesco",lat:43.096,lng:12.5132,pax:0.35,tipo:"secundario",iata:"PEG",cat:"Secundario",op:"SASE SpA",reg:"Umbría",var:"+4%"},
+  {n:"Crotone",lat:38.9972,lng:17.0802,pax:0.18,tipo:"secundario",iata:"CRV",cat:"Secundario",op:"SACAL",reg:"Calabria",var:"+1%"},
+  {n:"Bolzano",lat:46.4603,lng:11.3264,pax:0.06,tipo:"secundario",iata:"BZO",cat:"Alpino",op:"ABD",reg:"Trentino-A.A.",var:"0%"},
+  {n:"Cuneo Levaldigi",lat:44.547,lng:7.6232,pax:0.14,tipo:"secundario",iata:"CUF",cat:"Secundario",op:"GEAC SpA",reg:"Piamonte",var:"+2%"},
+  {n:"Foggia Gino Lisa",lat:41.4329,lng:15.535,pax:0.12,tipo:"secundario",iata:"FOG",cat:"Secundario",op:"Aeroporti Puglia",reg:"Puglia",var:"+3%"},
+  {n:"Lampedusa",lat:35.4975,lng:12.6183,pax:0.55,tipo:"secundario",iata:"LMP",cat:"Insular",op:"GESAP SpA",reg:"Sicilia",var:"+10%"},
+  {n:"Pantelleria",lat:36.8165,lng:11.9689,pax:0.2,tipo:"secundario",iata:"PNL",cat:"Insular",op:"Airgest SpA",reg:"Sicilia",var:"+5%"},
+  {n:"Marina di Campo (Elba)",lat:42.7603,lng:10.2394,pax:0.08,tipo:"secundario",iata:"EBA",cat:"Insular",op:"SOGAER",reg:"Toscana",var:"+4%"},
+  {n:"Salerno Costa d'Amalfi",lat:40.6201,lng:14.9113,pax:0.12,tipo:"secundario",iata:"QSR",cat:"Secundario",op:"GESAC SpA",reg:"Campania",var:"+18%"},
+  {n:"Taranto Grottaglie",lat:40.5179,lng:17.4032,pax:0.045,tipo:"secundario",iata:"TAR",cat:"Militar/Civil",op:"Aeroporti Puglia",reg:"Puglia",var:"+5%"},
+  {n:"Parma Giuseppe Verdi",lat:44.8245,lng:10.2964,pax:0.095,tipo:"secundario",iata:"PMF",cat:"Secundario",op:"SO.GE.A.P.",reg:"Emilia-Romaña",var:"+8%"},
+  {n:"Aosta",lat:45.7385,lng:7.3602,pax:0.012,tipo:"secundario",iata:"AOT",cat:"Alpino Regional",op:"Regione VdA",reg:"Valle de Aosta",var:"0%"},
+  {n:"Siena Ampugnano",lat:43.2563,lng:11.255,pax:0.008,tipo:"secundario",iata:"SAY",cat:"Secundario",op:"SASP SpA",reg:"Toscana",var:"0%"},
+  {n:"Villafranca VRN2",lat:45.3957,lng:10.868,pax:0.025,tipo:"secundario",iata:"VRN2",cat:"Militar/Civil",op:"Aeroporto Catullo",reg:"Véneto",var:"+2%"},
+  {n:"Tortolì Arbatax",lat:39.9188,lng:9.683,pax:0.018,tipo:"secundario",iata:"TTB",cat:"Insular",op:"SOGAER",reg:"Cerdeña",var:"+4%"},
+];
+
+// ── PORTS DATA ────────────────────────────────────────
+const ports = [
+  {n:"Civitavecchia",lat:42.0934,lng:11.7957,pax:3500000,calls:850,tipo:"base",reg:"Lacio / Tirreno",cat:"Puerto Base",info:"1er puerto Italia y Mediterráneo occidental. Roma Cruise Terminal (RCT). Hub MSC. ~25% del tráfico nacional.",restr:"Ninguna"},
+  {n:"Nápoles",lat:40.8518,lng:14.2681,pax:1739127,calls:466,tipo:"mixto",reg:"Campania / Tirreno",cat:"Puerto Mixto",info:"2º puerto 2024. Molo Angioino. Pompeya, Herculano, Capri, Costa Amalfitana.",restr:"Ninguna"},
+  {n:"Génova",lat:44.4056,lng:8.9463,pax:1531406,calls:304,tipo:"base",reg:"Liguria / Mar de Liguria",cat:"Puerto Base",info:"3er puerto 2024. Stazione Marittima — Ponte dei Mille. Sede Costa Cruceros. CLIA Summit 2024.",restr:"EU ETS 2024"},
+  {n:"Palermo",lat:38.1157,lng:13.3615,pax:968936,calls:227,tipo:"escala",reg:"Sicilia / Siciliano O.",cat:"Puerto de Escala",info:"+18,1% vs 2023. Molo Piave. Agrigento, Monreale, Cefalú.",restr:"Ninguna"},
+  {n:"Livorno",lat:43.5484,lng:10.3104,pax:864133,calls:356,tipo:"escala",reg:"Toscana / Tirreno N.",cat:"Puerto de Escala",info:"+35,4% vs 2023. Porto Mediceo. Florencia, Pisa, Siena.",restr:"Ninguna"},
+  {n:"Savona",lat:44.3085,lng:8.4811,pax:752287,calls:136,tipo:"base",reg:"Liguria / Mar de Liguria",cat:"Puerto Base",info:"Terminal Crociere Savona. Homeport de Costa Cruceros. Opera todo el año.",restr:"Ninguna"},
+  {n:"La Spezia",lat:44.1024,lng:9.824,pax:640496,calls:160,tipo:"escala",reg:"Liguria / Lígure E.",cat:"Puerto de Escala",info:"Cinque Terre, Carrara, Lucca. AdSP Mar Ligure Orientale.",restr:"Ninguna"},
+  {n:"Mesina",lat:38.1938,lng:15.554,pax:617477,calls:227,tipo:"escala",reg:"Sicilia / Estrecho",cat:"Puerto de Escala",info:"+17,4% vs 2023. Puerto del Estrecho. Taormina, Monte Etna.",restr:"Ninguna"},
+  {n:"Cagliari",lat:39.2238,lng:9.1217,pax:541212,calls:178,tipo:"escala",reg:"Cerdeña / Mar Sardeño",cat:"Puerto de Escala",info:"Playas sardas, arqueología nurágica. +12% en 2024.",restr:"Ninguna"},
+  {n:"Venecia (Marghera)",lat:45.4408,lng:12.3155,pax:547587,calls:240,tipo:"regulacion",reg:"Véneto / Adriático N.",cat:"⚠️ Restricción especial",info:"Decreto MIMS 2021: PROHIBICIÓN buques >25.000 GRT en laguna. -66% vs 2019 (de 1,54M a ~548K pax).",restr:"⚠️ Decreto MIMS 2021"},
+  {n:"Trieste",lat:45.6495,lng:13.7768,pax:480121,calls:130,tipo:"mixto",reg:"Friuli-V.G. / Adriático O.",cat:"Puerto Mixto",info:"Stazione Marittima Trieste. Puerta al Adriático Oriental y los Balcanes.",restr:"Ninguna"},
+  {n:"Bari",lat:41.1171,lng:16.8719,pax:473000,calls:160,tipo:"escala",reg:"Puglia / Adriático S.",cat:"Puerto de Escala",info:"+12,1% en 2024. Alberobello (trulli), Matera, Castel del Monte.",restr:"Ninguna"},
+  {n:"Ravenna (Porto Corsini)",lat:44.4184,lng:12.2035,pax:230000,calls:90,tipo:"escala",reg:"Emilia-Romaña / Adriático",cat:"Puerto de Escala",info:"Nueva terminal 2024. Alternativa a Venecia. Rávena (mosaicos UNESCO).",restr:"Ninguna"},
+  {n:"Catania",lat:37.5023,lng:15.0873,pax:190000,calls:70,tipo:"escala",reg:"Sicilia / Siciliano E.",cat:"Puerto de Escala",info:"Nueva terminal 2025. Monte Etna, Taormina, Valle dei Templi.",restr:"Ninguna"},
+  {n:"Taranto",lat:40.4644,lng:17.247,pax:131000,calls:45,tipo:"escala",reg:"Puglia / Mar Jónico",cat:"Puerto de Escala",info:"+5,5% en 2024. Magna Grecia, Metaponto.",restr:"Ninguna"},
+  {n:"Salerno",lat:40.6824,lng:14.7681,pax:120000,calls:55,tipo:"escala",reg:"Campania / Tirreno C.",cat:"Puerto de Escala",info:"Puerto de alivio de Nápoles. Paestum, Costa Amalfitana sur.",restr:"Ninguna"},
+  {n:"Olbia",lat:40.9163,lng:9.4928,pax:120000,calls:60,tipo:"escala",reg:"Cerdeña / Sardeño N.",cat:"Puerto de Escala",info:"+51,9% en 2024 (mayor crecimiento %). Costa Esmeralda, Porto Cervo.",restr:"Ninguna"},
+  {n:"Brindisi",lat:40.6266,lng:17.9439,pax:111000,calls:55,tipo:"escala",reg:"Puglia / Adriático S.",cat:"Puerto de Escala",info:"+27,6% en 2024. Puerto emergente. Lecce, Salento, Ostuni.",restr:"Ninguna"},
+  {n:"Siracusa",lat:37.0692,lng:15.2875,pax:60000,calls:30,tipo:"escala",reg:"Sicilia / Siciliano E.",cat:"Puerto de Lujo",info:"Ortigia (UNESCO), Teatro griego. Solo buques pequeños y de lujo.",restr:"Solo buques pequeños/lujo"},
+  {n:"Crotone",lat:39.0817,lng:17.1221,pax:26000,calls:12,tipo:"escala",reg:"Calabria / Mar Jónico",cat:"Puerto Secundario",info:"Puerto emergente. Antigua colonia griega Crotona. Parque Nacional Sila.",restr:"Ninguna"},
+];
+
+// ── ADD MARKERS ───────────────────────────────────────
+airports.forEach(a => {
+  const color = aColor(a.tipo);
+  const size = aSize(a.pax);
+  const paxStr = a.pax >= 1 ? a.pax.toFixed(1) + 'M' : (a.pax * 1000).toFixed(0) + 'K';
+
+  const marker = L.marker([a.lat, a.lng], { icon: makePlaneIcon(color, size) }).addTo(map);
+  marker.bindPopup(`
+    <div class="popup-title" style="color:#00c2d4">✈️ ${a.n}</div>
+    <div class="popup-num" style="color:#e63946">${paxStr}</div>
+    <div style="font-size:.7rem;color:#7a8ba8;margin-bottom:8px">pasajeros 2024 &nbsp;·&nbsp; <span style="color:#2dc653;font-weight:700">${a.var}</span></div>
+    <div class="popup-row">IATA <b>${a.iata}</b></div>
+    <div class="popup-row">Categoría <b>${a.cat}</b></div>
+    <div class="popup-row">Región <b>${a.reg}</b></div>
+    <div class="popup-row">Operador <b>${a.op}</b></div>
+  `, { maxWidth: 280 });
+});
+
+ports.forEach(p => {
+  const color = pColor(p.tipo);
+  const size = pSize(p.pax);
+  const paxStr = p.pax >= 1000000 ? (p.pax/1000000).toFixed(2) + 'M' : (p.pax/1000).toFixed(0) + 'K';
+
+  const marker = L.marker([p.lat, p.lng], { icon: makeShipIcon(color, size) }).addTo(map);
+  marker.bindPopup(`
+    <div class="popup-title" style="color:#2dc653">🚢 ${p.n}</div>
+    <div class="popup-num" style="color:#f5a623">${paxStr}</div>
+    <div style="font-size:.7rem;color:#7a8ba8;margin-bottom:8px">cruceristas 2024</div>
+    <div class="popup-row">Categoría <b>${p.cat}</b></div>
+    <div class="popup-row">Región <b>${p.reg}</b></div>
+    <div class="popup-row">Escalas/año <b>${p.calls}</b></div>
+    <div class="popup-row">Restricciones <b style="color:${p.restr!=='Ninguna'?'#e63946':'#2dc653'}">${p.restr}</b></div>
+    <div class="popup-info">${p.info}</div>
+  `, { maxWidth: 300 });
+});
+
+// ═══════════════════════════════════════════════════════
+// CHART.JS CHARTS
+// ═══════════════════════════════════════════════════════
+Chart.defaults.color = '#7a8ba8';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+const GC = 'rgba(255,255,255,0.04)';
+const go = {responsive:true, maintainAspectRatio:false};
+const C = {
+  t:'rgba(0,194,212,.85)',tL:'rgba(0,194,212,.12)',
+  b:'rgba(45,125,210,.85)',bL:'rgba(45,125,210,.12)',
+  g:'rgba(245,166,35,.85)',gL:'rgba(245,166,35,.12)',
+  r:'rgba(230,57,70,.85)',rL:'rgba(230,57,70,.12)',
+  gr:'rgba(45,198,83,.85)',grL:'rgba(45,198,83,.12)',
+  gy:'rgba(122,139,168,.5)'
+};
+
+// Aeropuertos Top 10
+new Chart(document.getElementById('cAero'), {type:'bar', data:{
+  labels:['FCO Roma','MXP Milán','BGY Bérgamo','NAP Nápoles','CTA Catania','VCE Venecia','BLQ Bolonia','LIN Linate','PMO Palermo','BRI Bari'],
+  datasets:[{label:'M pax 2024', data:[49.2,28.9,17.35,12.65,12.35,11.59,10.78,10.65,8.92,7.27],
+    backgroundColor:[C.t,C.r,C.g,C.b,C.b,C.b,C.b,C.b,C.b,C.b], borderRadius:4, borderSkipped:false}]
+}, options:{...go, indexAxis:'y', plugins:{legend:{display:false}},
+  scales:{x:{beginAtZero:true,grid:{color:GC},ticks:{callback:v=>v+'M'}}, y:{grid:{display:false}}}}});
+
+// Categorías aeropuertos
+new Chart(document.getElementById('cCatAero'), {type:'doughnut', data:{
+  labels:['Secundario (25)','Regional (12)','Gran Aeropuerto (3)','LCC (3)','HUB (2)'],
+  datasets:[{data:[25,12,3,3,2], backgroundColor:[C.gy,C.b,C.r,C.g,C.t], borderWidth:2, borderColor:'#07111f'}]
+}, options:{...go, plugins:{legend:{position:'bottom', labels:{font:{size:10}, padding:10}},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${Math.round(ctx.raw/45*100)}%`}}}}});
+
+// Puertos Top 10
+new Chart(document.getElementById('cPuertos'), {type:'bar', data:{
+  labels:['Civitavecchia','Nápoles','Génova','Palermo','Livorno','Savona','La Spezia','Mesina','Cagliari','Venecia'],
+  datasets:[{label:'Cruceristas 2024', data:[3500000,1739127,1531406,968936,864133,752287,640496,617477,541212,547587],
+    backgroundColor:[C.gr,C.g,C.gr,C.b,C.b,C.gr,C.b,C.b,C.b,C.r], borderRadius:4, borderSkipped:false}]
+}, options:{...go, indexAxis:'y', plugins:{legend:{display:false}},
+  scales:{x:{beginAtZero:true,grid:{color:GC},ticks:{callback:v=>v>=1e6?(v/1e6).toFixed(1)+'M':(v/1000)+'K'}}, y:{grid:{display:false}}}}});
+
+// Tipo puertos
+new Chart(document.getElementById('cTipoPuertos'), {type:'doughnut', data:{
+  labels:['Escala (14)','Base (3)','Mixto (2)','Regulación (1)'],
+  datasets:[{data:[14,3,2,1], backgroundColor:[C.b,C.gr,C.g,C.r], borderWidth:2, borderColor:'#07111f'}]
+}, options:{...go, plugins:{legend:{position:'bottom', labels:{font:{size:10}, padding:10}}}}});
+
+// Evolución aéreo
+new Chart(document.getElementById('cEvolAereo'), {type:'bar', data:{
+  labels:['2019','2020','2021','2022','2023','2024','2025*'],
+  datasets:[
+    {label:'Internacional', data:[127.5,27.7,48.3,100.1,129.0,147.0,157], backgroundColor:C.t, borderRadius:3, stack:'s'},
+    {label:'Doméstico', data:[63.6,25.0,32.2,64.2,68.1,72.1,76], backgroundColor:C.b, borderRadius:3, stack:'s'}
+  ]
+}, options:{...go, plugins:{legend:{position:'top'}, tooltip:{callbacks:{footer:i=>`Total: ${i.reduce((s,x)=>s+x.raw,0).toFixed(1)}M`}}},
+  scales:{y:{stacked:true,beginAtZero:true,grid:{color:GC},ticks:{callback:v=>v+'M'}}, x:{stacked:true,grid:{display:false}}}}});
+
+// Evolución cruceros
+new Chart(document.getElementById('cEvolCruceros'), {type:'line', data:{
+  labels:['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+  datasets:[{label:'Cruceristas (M)', data:[10.2,10.8,11.4,12.0,12.7,0.8,2.1,7.8,13.79,14.2],
+    borderColor:C.g, backgroundColor:C.gL, fill:true, tension:.4, pointRadius:5, pointBackgroundColor:C.g, borderWidth:2.5}]
+}, options:{...go, plugins:{legend:{display:false}},
+  scales:{y:{beginAtZero:true,grid:{color:GC},ticks:{callback:v=>v+'M'}}, x:{grid:{display:false}}}}});
+
+// Dom vs Int
+new Chart(document.getElementById('cDomInt'), {type:'pie', data:{
+  labels:['Internacional 66,6% — 146M','Doméstico 33,4% — 72M'],
+  datasets:[{data:[145.8,72.1], backgroundColor:[C.t,C.g], borderWidth:2, borderColor:'#07111f'}]
+}, options:{...go, plugins:{legend:{position:'bottom', labels:{font:{size:10}, padding:8}}}}});
+
+// Geo FCO
+new Chart(document.getElementById('cGeo'), {type:'doughnut', data:{
+  labels:['Europa Continental (54,8%)','América del Norte (21,1%)','Oriente Medio (12,3%)','Asia (7,5%)','Otros (4,3%)'],
+  datasets:[{data:[54.8,21.1,12.3,7.5,4.3], backgroundColor:[C.t,C.b,C.g,C.r,C.gy], borderWidth:2, borderColor:'#07111f'}]
+}, options:{...go, plugins:{legend:{position:'bottom', labels:{font:{size:9}, padding:6}}}}});
+
+// Cuota UE
+new Chart(document.getElementById('cCuotaUE'), {type:'doughnut', data:{
+  labels:['Italia (27,6%)','España (18,2%)','Grecia (14,1%)','Alemania (9,8%)','Otros UE (30,3%)'],
+  datasets:[{data:[27.6,18.2,14.1,9.8,30.3], backgroundColor:[C.r,C.g,C.b,C.g,C.gy], borderWidth:2, borderColor:'#07111f'}]
+}, options:{...go, plugins:{legend:{position:'bottom', labels:{font:{size:9}, padding:6}}}}});
+
+// Mensual aéreo
+new Chart(document.getElementById('cMensAereo'), {type:'line', data:{
+  labels:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+  datasets:[{label:'2024 (M pax)', data:[12.8,13.5,16.2,18.5,19.8,22.1,24.8,23.5,19.2,18.8,15.1,14.8],
+    borderColor:C.t, backgroundColor:C.tL, fill:true, tension:.4, pointRadius:4, borderWidth:2}]
+}, options:{...go, plugins:{legend:{display:false}},
+  scales:{y:{grid:{color:GC}, ticks:{callback:v=>v+'M'}}, x:{grid:{display:false}}}}});
+
+// Mensual cruceros
+new Chart(document.getElementById('cMensCruceros'), {type:'bar', data:{
+  labels:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+  datasets:[{label:'Escalas 2024', data:[95,110,240,450,722,680,620,600,701,708,185,76],
+    backgroundColor: ctx => { const v=ctx.raw; return v>=700?C.r:v>=450?C.g:v>=200?C.b:C.gy; },
+    borderRadius:4}]
+}, options:{...go, plugins:{legend:{display:false}},
+  scales:{y:{beginAtZero:true,grid:{color:GC}}, x:{grid:{display:false}}}}});
+
+// Emisiones
+new Chart(document.getElementById('cEmisiones'), {type:'bar', data:{
+  labels:['Crucero','Avión largo radio','Coche (medio)','Avión corto radio','Tren AVE'],
+  datasets:[{label:'g CO₂/pax·km', data:[421,255,192,158,14],
+    backgroundColor:[C.r,C.g,C.gy,C.g,C.t], borderRadius:4}]
+}, options:{...go, plugins:{legend:{display:false}},
+  scales:{y:{beginAtZero:true,grid:{color:GC}}, x:{grid:{display:false}}}}});
+
+// Gasto
+new Chart(document.getElementById('cGasto'), {type:'bar', data:{
+  labels:['Hotel 5★/noche','Hotel 4★/noche','Turista tradicional','Crucerista en escala'],
+  datasets:[{label:'€/persona', data:[2000,1500,850,760],
+    backgroundColor:[C.g,C.t,C.b,C.r], borderRadius:4}]
+}, options:{...go, plugins:{legend:{display:false}},
+  scales:{y:{beginAtZero:true,grid:{color:GC},ticks:{callback:v=>v+'€'}}, x:{grid:{display:false}}}}});
+</script>
+</body>
+</html>
